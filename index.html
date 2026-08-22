@@ -573,6 +573,7 @@ function rowToItem(row){
 }
 
 // ── LOAD FROM SHEETS ──
+const isMobile=window.innerWidth<=600;
 async function loadState(){
   // Load local first for instant render
   try{
@@ -580,7 +581,9 @@ async function loadState(){
     if(saved){
       const p=JSON.parse(saved);
       if(Array.isArray(p.items)){
-        state.items=p.items;state.collapsed=p.collapsed||{};
+        state.items=p.items;
+        state.collapsed=isMobile?{}:p.collapsed||{};
+        if(isMobile)collapseAllCats();
         state.catNavOpen=p.catNavOpen||false;state.activeCats=new Set(p.activeCats||[]);
         state.catOrder=p.catOrder||[...DEFAULT_CAT_ORDER];
         nextId=Math.max(...state.items.map(i=>i.id),99)+1;
@@ -599,7 +602,8 @@ async function loadState(){
       state.items=rows.map(rowToItem).filter(i=>i.id);
       nextId=Math.max(...state.items.map(i=>i.id),99)+1;
       // keep local UI prefs
-      try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const p=JSON.parse(saved);state.collapsed=p.collapsed||{};state.catNavOpen=p.catNavOpen||false;state.storeNavOpen=p.storeNavOpen||false;state.activeCats=new Set(p.activeCats||[]);state.activeStores=new Set(p.activeStores||[]);state.catOrder=p.catOrder||[...DEFAULT_CAT_ORDER];}else{collapseAllCats();}}catch(e){collapseAllCats();}
+      try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const p=JSON.parse(saved);state.collapsed=isMobile?{}:p.collapsed||{};state.catNavOpen=p.catNavOpen||false;state.storeNavOpen=p.storeNavOpen||false;state.activeCats=new Set(p.activeCats||[]);state.activeStores=new Set(p.activeStores||[]);state.catOrder=p.catOrder||[...DEFAULT_CAT_ORDER];}else{collapseAllCats();}}catch(e){collapseAllCats();}
+      if(isMobile)collapseAllCats();
       saveLocal();renderAll();
       showSync('✅ מסונכרן','#1a7f37');setTimeout(hideSync,2000);
     } else if(json.ok && (!json.data || json.data.length<=1)){
