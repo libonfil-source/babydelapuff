@@ -327,6 +327,14 @@ main{max-width:1280px;margin:0 auto;padding:20px 20px 80px}
     <div id="catNavTabs" class="cat-tabs hidden"></div>
   </div>
 
+  <div class="cat-nav-wrap">
+    <div class="cat-nav-header" onclick="toggleStoreNav()">
+      <h6 class="cat-nav-title">🏪 סינון חנויות</h6>
+      <button class="cat-nav-toggle" id="storeNavToggle">הצג ▼</button>
+    </div>
+    <div id="storeNavTabs" class="cat-tabs hidden"></div>
+  </div>
+
   <div class="filters-row">
     <span class="filter-label">סינון:</span>
     <button class="filter-btn active" onclick="setFilter('all',this)">הכל</button>
@@ -533,7 +541,7 @@ const INITIAL_DATA=[
   {id:50,name:"חיתולים לתינוק לבית חולים",cat:"בית חולים",priority:"must",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"לפי הנחיות בית החולים",purchased:false,eilat:false},
 ];
 
-let state={items:[],filter:'all',collapsed:{},activeCats:new Set(),catNavOpen:false,catOrder:[...DEFAULT_CAT_ORDER]};
+let state={items:[],filter:'all',collapsed:{},activeCats:new Set(),activeStores:new Set(),catNavOpen:false,storeNavOpen:false,catOrder:[...DEFAULT_CAT_ORDER]};
 let nextId=100,editingId=null,isDirty=false,pendingDeleteId=null,dragSrcCat=null,dragSrcEl=null;
 
 // ── SYNC INDICATOR ──
@@ -591,7 +599,7 @@ async function loadState(){
       state.items=rows.map(rowToItem).filter(i=>i.id);
       nextId=Math.max(...state.items.map(i=>i.id),99)+1;
       // keep local UI prefs
-      try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const p=JSON.parse(saved);state.collapsed=p.collapsed||{};state.catNavOpen=p.catNavOpen||false;state.activeCats=new Set(p.activeCats||[]);state.catOrder=p.catOrder||[...DEFAULT_CAT_ORDER];}}catch(e){}
+      try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const p=JSON.parse(saved);state.collapsed=p.collapsed||{};state.catNavOpen=p.catNavOpen||false;state.storeNavOpen=p.storeNavOpen||false;state.activeCats=new Set(p.activeCats||[]);state.activeStores=new Set(p.activeStores||[]);state.catOrder=p.catOrder||[...DEFAULT_CAT_ORDER];}}catch(e){}
       saveLocal();renderAll();
       showSync('✅ מסונכרן','#1a7f37');setTimeout(hideSync,2000);
     } else if(json.ok && (!json.data || json.data.length<=1)){
@@ -609,7 +617,7 @@ async function loadState(){
 }
 
 function saveLocal(){
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify({items:state.items,collapsed:state.collapsed,catNavOpen:state.catNavOpen,activeCats:[...state.activeCats],catOrder:state.catOrder}));}catch(e){}
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify({items:state.items,collapsed:state.collapsed,catNavOpen:state.catNavOpen,storeNavOpen:state.storeNavOpen,activeCats:[...state.activeCats],activeStores:[...state.activeStores],catOrder:state.catOrder}));}catch(e){}
 }
 
 // ── SAVE TO SHEETS ──
@@ -649,14 +657,40 @@ function renderCatNav(){
   });
   tabs.innerHTML=html;
 }
+function toggleStoreNav(){
+  state.storeNavOpen=!state.storeNavOpen;
+  const tabs=document.getElementById('storeNavTabs');
+  const btn=document.getElementById('storeNavToggle');
+  if(state.storeNavOpen){tabs.classList.remove('hidden');btn.textContent='הסתר ▲';}
+  else{tabs.classList.add('hidden');btn.textContent='הצג ▼';}
+  saveLocal();
+}
+function renderStoreNav(){
+  const btn=document.getElementById('storeNavToggle');
+  const tabs=document.getElementById('storeNavTabs');
+  btn.textContent=state.storeNavOpen?'הסתר ▲':'הצג ▼';
+  if(state.storeNavOpen)tabs.classList.remove('hidden');else tabs.classList.add('hidden');
+  const stores=[...new Set(state.items.map(i=>i.store).filter(s=>s&&s.trim()))].sort();
+  let html=`<button class="cat-tab cat-tab-all ${state.activeStores.size===0?'active':''}" onclick="toggleStoreFilter('__all__')">הכל</button>`;
+  stores.forEach(store=>{
+    const active=state.activeStores.has(store)?'active':'';
+    html+=`<button class="cat-tab ${active}" onclick="toggleStoreFilterByName('${store.replace(/'/g,"\\'")}')">${escHtml(store)}</button>`;
+  });
+  tabs.innerHTML=html;
+}
+function toggleStoreFilter(s){if(s==='__all__'){state.activeStores.clear();}else{if(state.activeStores.has(s))state.activeStores.delete(s);else state.activeStores.add(s);}saveLocal();renderAll();}
+function toggleStoreFilterByName(s){toggleStoreFilter(s);}
+
+
 function toggleCatFilter(cat){if(cat==='__all__'){state.activeCats.clear();}else{if(state.activeCats.has(cat))state.activeCats.delete(cat);else state.activeCats.add(cat);}saveLocal();renderAll();}
 function toggleCatFilterEl(el){toggleCatFilter(el.dataset.cat);}
 
 function filterItems(items){
-  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  const q=document.getElementById('searchInput')?document.getElementById('searchInput').value.trim().toLowerCase():'';
   const vis=getVisibleCats();
   return items.filter(item=>{
     if(!vis.includes(item.cat))return false;
+    if(state.activeStores.size>0&&!state.activeStores.has(item.store))return false;
     if(state.filter==='must'&&item.priority!=='must')return false;
     if(state.filter==='rec'&&item.priority!=='rec')return false;
     if(state.filter==='wait'&&item.priority!=='wait')return false;
@@ -693,7 +727,7 @@ function renderStats(){
   document.getElementById('hdrBudget').textContent='₪'+(s.budgetSpent+s.budgetPlan).toLocaleString('he-IL',{maximumFractionDigits:0});
 }
 function renderAll(){
-  renderStats();renderCatNav();
+  renderStats();renderCatNav();renderStoreNav();
   const container=document.getElementById('categoriesContainer');
   const filtered=filterItems(state.items);
   const visCats=getVisibleCats();
