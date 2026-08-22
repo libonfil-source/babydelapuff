@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BabyDeLaPuff</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f5f7;
+  --surface:#ffffff;
+  --surface2:#fafafa;
+  --surface3:#f0f0f3;
+  --border:rgba(0,0,0,0.08);
+  --border-mid:rgba(0,0,0,0.13);
+  --border-strong:rgba(0,0,0,0.22);
+  --ink:#1d1d1f;
+  --ink-mid:#515154;
+  --ink-light:#86868b;
+  --blue:#0076df;
+  --blue-dim:rgba(0,118,223,0.08);
+  --purple:#8944ab;
+  --purple-dim:rgba(137,68,171,0.08);
+  --green:#1a7f37;
+  --green-dim:rgba(26,127,55,0.08);
+  --red:#c0392b;
+  --red-dim:rgba(192,57,43,0.08);
+  --amber:#c47d00;
+  --amber-dim:rgba(196,125,0,0.08);
+  --cyan:#0071a4;
+  --cyan-dim:rgba(0,113,164,0.08);
+  --radius-xs:6px;--radius-sm:10px;--radius-md:14px;--radius-lg:20px;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.10),0 1px 4px rgba(0,0,0,0.06);
+  --t:.18s cubic-bezier(.4,0,.2,1);
+}
+/* TYPE SCALE — Perfect Fifth 1.333 */
+h1{font-size:47.78px;font-weight:900;line-height:1.05;letter-spacing:-.03em;color:var(--ink);margin:0;font-family:'Rubik',sans-serif}
+h2{font-size:39.81px;font-weight:700;line-height:1.10;letter-spacing:-.02em;color:var(--ink);margin:0;font-family:'Rubik',sans-serif}
+h3{font-size:33.18px;font-weight:700;line-height:1.15;letter-spacing:-.02em;color:var(--ink);margin:0;font-family:'Rubik',sans-serif}
+h4{font-size:27.65px;font-weight:600;line-height:1.20;letter-spacing:-.01em;color:var(--ink);margin:0;font-family:'Rubik',sans-serif}
+h5{font-size:23.04px;font-weight:500;line-height:1.25;letter-spacing:-.01em;color:var(--ink);margin:0;font-family:'Rubik',sans-serif}
+h6{font-size:19.2px;font-weight:500;line-height:1.30;letter-spacing:-.005em;color:var(--ink);margin:0;font-family:'Rubik',sans-serif}
+p{font-size:16px;font-weight:400;line-height:1.65;color:var(--ink-mid);margin:0;font-family:'Rubik',sans-serif}
+small{font-size:13.33px;font-weight:300;line-height:1.50;color:var(--ink-light);font-family:'Rubik',sans-serif}
+/* Semantic reset helpers */
+h4.value{display:block}
+p.label{display:block;font-size:11.11px;font-weight:400;color:var(--ink-light);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px;font-family:'Rubik',sans-serif}
+small.sub{display:block}
+h6.cat-nav-title{font-size:11.11px;font-weight:400;color:var(--ink-light);text-transform:uppercase;letter-spacing:.12em;font-family:'Rubik',sans-serif}
+h5.modal-title{font-size:19.2px;font-weight:600}
+h4.confirm-title{font-size:23.04px}
+p.confirm-sub{font-size:16px;color:var(--ink-mid)}
+label,button,input,select,textarea{font-family:'Rubik',sans-serif}
+body{font-family:'Rubik',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+/* HEADER — glassmorphism white */
+header{background:rgba(245,245,247,0.88);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--border);padding:0 24px;position:sticky;top:0;z-index:100}
+.header-inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:52px;gap:16px}
+/* RTL: col-1=right col-3=left */
+.header-search{position:relative;width:100%;max-width:280px;justify-self:start}
+.logo{font-size:19.2px;font-weight:800;color:var(--ink);white-space:nowrap;justify-self:center;letter-spacing:-.02em;font-family:'Rubik',sans-serif}
+.header-stats{display:flex;gap:8px;align-items:center;justify-self:end}
+.header-search input{width:100%;padding:8px 12px 8px 32px;border:1px solid var(--border-mid);border-radius:var(--radius-sm);background:var(--surface3);color:var(--ink);font-family:inherit;font-size:13.33px;outline:none;transition:all var(--t);direction:rtl}
+.header-search input::placeholder{color:var(--ink-light)}
+.header-search input:focus{background:var(--surface);border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,118,223,0.12)}
+.search-icon{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--ink-light);font-size:12px;pointer-events:none}
+.stat-chip{display:flex;align-items:center;gap:4px;padding:4px 12px;border-radius:20px;font-size:13.33px;font-weight:500;white-space:nowrap;letter-spacing:-.01em}
+.stat-chip.purchased{background:var(--green-dim);color:var(--green);border:1px solid rgba(26,127,55,0.15)}
+.stat-chip.total{background:var(--surface3);color:var(--ink-mid);border:1px solid var(--border)}
+.stat-chip.budget{background:var(--purple-dim);color:var(--purple);border:1px solid rgba(137,68,171,0.15)}
+
+/* MAIN */
+main{max-width:1280px;margin:0 auto;padding:20px 20px 80px}
+
+/* SUMMARY */
+.summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.summary-card{background:var(--surface);border-radius:var(--radius-md);padding:16px;border:1px solid var(--border);box-shadow:var(--shadow);transition:box-shadow var(--t)}
+.summary-card:hover{box-shadow:var(--shadow-md)}
+.summary-card .value{font-size:27.65px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.summary-card.blue .value{color:var(--blue)}
+.summary-card.green .value{color:var(--green)}
+.summary-card.red .value{color:var(--red)}
+.summary-card .sub{font-size:13.33px;font-weight:300;color:var(--ink-mid);margin-top:4px;display:block}
+
+/* PROGRESS — sticky */
+.progress-section{background:rgba(245,245,247,0.92);backdrop-filter:blur(12px);padding:8px 24px;border-bottom:1px solid var(--border);margin-bottom:16px;display:flex;align-items:center;gap:16px;position:sticky;top:52px;z-index:90;margin-right:-20px;margin-left:-20px;padding-left:20px;padding-right:20px}
+.progress-label{font-size:11.11px;font-weight:400;color:var(--ink-light);white-space:nowrap;text-transform:uppercase;letter-spacing:.12em}
+.progress-bar-wrap{flex:1;background:var(--surface3);border-radius:2px;height:4px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .5s cubic-bezier(.4,0,.2,1)}
+.progress-pct{font-size:13.33px;font-weight:700;color:var(--blue);white-space:nowrap;min-width:36px;text-align:left;letter-spacing:-.01em}
+
+/* CAT NAV */
+.cat-nav-wrap{background:var(--surface);border-radius:var(--radius-md);padding:12px 16px;border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:8px}
+.cat-nav-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.cat-nav-toggle{font-size:11.11px;color:var(--blue);font-weight:600;padding:4px 12px;border-radius:var(--radius-xs);border:1px solid rgba(0,118,223,0.20);background:var(--blue-dim);transition:all var(--t);cursor:pointer}
+.cat-nav-toggle:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cat-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}
+.cat-tabs.hidden{display:none}
+.cat-tab{display:inline-flex;align-items:center;padding:4px 12px;border-radius:20px;border:1px solid var(--border-mid);background:transparent;font-family:'Rubik',sans-serif;font-size:13.33px;font-weight:400;cursor:pointer;transition:all var(--t);color:var(--ink-mid);white-space:nowrap}
+.cat-tab:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-dim)}
+.cat-tab.active{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+.cat-tab-all.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* FILTERS */
+.filters-row{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-label{font-size:11.11px;font-weight:600;color:var(--ink-light);text-transform:uppercase;letter-spacing:.08em}
+.filter-btn{padding:4px 12px;border-radius:20px;border:1px solid var(--border-mid);background:var(--surface);font-family:'Rubik',sans-serif;font-size:13.33px;font-weight:400;cursor:pointer;transition:all var(--t);color:var(--ink-mid);white-space:nowrap;box-shadow:var(--shadow)}
+.filter-btn:hover{border-color:var(--ink);color:var(--ink)}
+.filter-btn.active{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:500}
+.filter-btn.must.active{background:var(--red);border-color:var(--red);color:#fff}
+.filter-btn.rec.active{background:var(--amber);border-color:var(--amber);color:#fff}
+.filter-btn.wait.active{background:var(--green);border-color:var(--green);color:#fff}
+.filter-btn.eilat.active{background:var(--cyan);border-color:var(--cyan);color:#fff}
+
+/* CATEGORY */
+.category-section{margin-bottom:8px;border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);transition:box-shadow var(--t)}
+.category-section:hover{box-shadow:var(--shadow-md)}
+.category-section.drag-over{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,118,223,0.12)}
+.category-header{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--surface);user-select:none}
+.drag-handle{cursor:grab;font-size:14px;color:var(--ink-light);padding:0 4px;flex-shrink:0;touch-action:none;opacity:.4;transition:opacity var(--t)}
+.drag-handle:hover{opacity:.8}
+.drag-handle:active{cursor:grabbing}
+.cat-title-btn{flex:1;text-align:right;background:none;border:none;font-family:'Rubik',sans-serif;font-size:19.2px;font-weight:600;color:var(--ink);cursor:pointer;padding:0;letter-spacing:-.01em}
+.category-count{font-size:16px;font-weight:400;padding:4px 12px;border-radius:20px;background:var(--surface3);color:var(--ink-mid);border:1px solid var(--border)}
+.category-budget{font-size:19.2px;font-weight:700;color:var(--blue);letter-spacing:-.01em}
+.category-chevron{font-size:12px;color:var(--ink-light);transition:transform var(--t);cursor:pointer;padding:0 4px}
+.category-chevron.open{transform:rotate(180deg)}
+.items-wrap{border-top:1px solid var(--border);padding:12px;background:var(--surface2)}
+
+/* GRID */
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:12px}
+
+/* ITEM CARD — padding all sides multiples of 4 */
+.item-card{background:var(--surface);border-radius:var(--radius-sm);border:1px solid var(--border);padding:20px;transition:all var(--t);position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.item-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px);border-color:var(--border-mid)}
+.item-card.purchased-card{opacity:.4}
+.item-card.eilat-card{border-color:rgba(0,113,164,0.25)}
+.item-card.eilat-card::before{content:'';position:absolute;top:0;right:0;left:0;height:4px;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:var(--radius-sm) var(--radius-sm) 0 0}
+
+.card-img-wrap{width:100%;height:152px;border-radius:var(--radius-xs);overflow:hidden;margin-bottom:12px;background:var(--surface3);position:relative}
+.card-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.card-img-link{position:absolute;top:4px;left:4px;background:rgba(255,255,255,0.92);border-radius:var(--radius-xs);padding:4px 8px;font-size:11.11px;font-weight:600;color:var(--blue);text-decoration:none;border:1px solid var(--border)}
+.card-img-link:hover{background:#fff}
+.card-link-only{display:inline-flex;align-items:center;gap:4px;font-size:13.33px;font-weight:600;color:var(--blue);text-decoration:none;margin-bottom:8px;padding:4px 8px;border-radius:var(--radius-xs);background:var(--blue-dim);border:1px solid rgba(0,118,223,0.18);transition:all var(--t)}
+.card-link-only:hover{background:var(--blue);color:#fff}
+
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.card-name{font-size:16px;font-weight:500;color:var(--ink);line-height:1.40;flex:1;letter-spacing:0em;margin:0}
+.priority-badge{flex-shrink:0;font-size:11.11px;font-weight:500;padding:4px 8px;border-radius:var(--radius-xs);letter-spacing:.02em}
+.badge-must{background:var(--red-dim);color:var(--red);border:1px solid rgba(192,57,43,0.15)}
+.badge-rec{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(196,125,0,0.15)}
+.badge-wait{background:var(--green-dim);color:var(--green);border:1px solid rgba(26,127,55,0.15)}
+.badge-no{background:var(--surface3);color:var(--ink-light);border:1px solid var(--border)}
+
+.card-meta{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.meta-item{font-size:13.33px;font-weight:300;color:var(--ink-mid);display:flex;align-items:center;gap:4px}
+.meta-item strong{color:var(--ink);font-weight:500}
+.store-tag{display:inline-flex;align-items:center;gap:4px;font-size:11.11px;font-weight:600;color:var(--ink-mid);background:var(--surface3);padding:4px 8px;border-radius:var(--radius-xs);border:1px solid var(--border)}
+.eilat-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.11px;font-weight:600;color:var(--cyan);background:var(--cyan-dim);padding:4px 8px;border-radius:var(--radius-xs);border:1px solid rgba(0,113,164,0.18)}
+
+.card-price{font-size:23.04px;font-weight:700;color:var(--ink);letter-spacing:-.02em;display:block;margin:0}
+.card-price-eilat{font-size:13.33px;color:var(--cyan);font-weight:600;margin-top:4px;display:block}
+.card-price-sub{font-size:13.33px;color:var(--ink-mid);font-weight:500}
+.card-notes{font-size:13.33px;font-weight:300;color:var(--ink-mid);margin-top:8px;line-height:1.60;border-top:1px solid var(--border);padding-top:8px}
+.card-actions{display:flex;gap:8px;margin-top:12px}
+.btn-buy{flex:1;padding:8px 12px;border-radius:var(--radius-xs);border:none;font-family:'Rubik',sans-serif;font-size:13.33px;font-weight:500;cursor:pointer;transition:all var(--t);letter-spacing:0em}
+.btn-buy.not-bought{background:var(--blue);color:#fff}
+.btn-buy.not-bought:hover{background:#005cb8}
+.btn-buy.is-bought{background:var(--green-dim);color:var(--green);border:1px solid rgba(26,127,55,0.20)}
+.btn-buy.is-bought:hover{background:rgba(26,127,55,0.14)}
+.btn-edit{padding:8px;border-radius:var(--radius-xs);border:1px solid var(--border-mid);background:var(--surface);font-size:14px;cursor:pointer;transition:all var(--t);color:var(--ink-mid);box-shadow:var(--shadow)}
+.btn-edit:hover{border-color:var(--blue);color:var(--blue)}
+.btn-delete{padding:8px;border-radius:var(--radius-xs);border:1px solid var(--border);background:var(--surface);font-size:14px;cursor:pointer;transition:all var(--t);color:var(--ink-light);box-shadow:var(--shadow)}
+.btn-delete:hover{border-color:var(--red);color:var(--red);background:var(--red-dim)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--surface);border-radius:var(--radius-lg);width:100%;max-width:500px;border:1px solid var(--border);box-shadow:0 24px 64px rgba(0,0,0,0.15);overflow:hidden;max-height:92vh;display:flex;flex-direction:column}
+.modal-header{background:var(--surface2);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;border-bottom:1px solid var(--border)}
+.modal-title{font-size:19.2px;font-weight:700;color:var(--ink);letter-spacing:-.025em}
+.modal-close{background:var(--surface3);border:1px solid var(--border-mid);color:var(--ink-mid);font-size:14px;cursor:pointer;padding:0;line-height:1;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all var(--t)}
+.modal-close:hover{background:var(--border-mid);color:var(--ink)}
+.modal-body{padding:20px;overflow-y:auto;flex:1;background:var(--surface)}
+.form-row{margin-bottom:12px}
+.form-label{display:block;font-size:11.11px;font-weight:400;color:var(--ink-light);margin-bottom:4px;text-transform:uppercase;letter-spacing:.12em;font-family:'Rubik',sans-serif}
+.form-input,.form-select,.form-textarea{width:100%;padding:8px 12px;border:1px solid var(--border-mid);border-radius:var(--radius-xs);font-family:inherit;font-size:16px;color:var(--ink);outline:none;transition:all var(--t);background:var(--surface2);direction:rtl}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,118,223,0.10);background:var(--surface)}
+.form-textarea{resize:vertical;min-height:72px}
+.modal-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-start;align-items:center;flex-shrink:0;background:var(--surface2)}
+.footer-right{display:flex;gap:8px;margin-right:auto}
+.btn-cancel{padding:8px 16px;border-radius:var(--radius-xs);border:1px solid rgba(192,57,43,0.40);background:transparent;color:var(--red);font-family:inherit;font-size:13.33px;font-weight:600;cursor:pointer;transition:all var(--t)}
+.btn-cancel:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-save{padding:8px 16px;border-radius:var(--radius-xs);border:none;background:var(--green);color:#fff;font-family:'Rubik',sans-serif;font-size:13.33px;font-weight:500;cursor:pointer;transition:all var(--t)}
+.btn-save:hover{background:#156e2e}
+.btn-delete-item{padding:8px 12px;border-radius:var(--radius-xs);border:1px solid rgba(192,57,43,0.40);background:transparent;color:var(--red);font-family:inherit;font-size:13.33px;font-weight:600;cursor:pointer;transition:all var(--t)}
+.btn-delete-item:hover{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* IMAGE */
+.img-preview-wrap{width:100%;height:128px;border-radius:var(--radius-xs);border:1px dashed var(--border-mid);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;cursor:pointer;transition:all var(--t);background:var(--surface3);position:relative;overflow:hidden}
+.img-preview-wrap:hover{border-color:var(--blue);background:var(--blue-dim)}
+.img-preview-wrap img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.img-preview-wrap input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.img-placeholder{font-size:13.33px;color:var(--ink-light);text-align:center;z-index:1;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px}
+.img-placeholder span{display:block;font-size:24px}
+.fetching-indicator{font-size:13.33px;color:var(--blue);font-weight:600;margin-top:4px}
+.btn-remove-img{margin-top:8px;padding:4px 12px;border-radius:var(--radius-xs);border:1px solid rgba(192,57,43,0.40);background:transparent;color:var(--red);font-family:inherit;font-size:13.33px;font-weight:600;cursor:pointer;transition:all var(--t)}
+.btn-remove-img:hover{background:var(--red);color:#fff}
+
+/* EILAT PRICE BOX */
+.eilat-section{background:var(--cyan-dim);border-radius:var(--radius-xs);border:1px solid rgba(0,113,164,0.16);padding:12px;margin-top:4px}
+
+/* CONFIRM */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.50);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(12px)}
+.confirm-overlay.hidden{display:none}
+.confirm-box{background:var(--surface);border-radius:var(--radius-lg);padding:28px 24px 20px;max-width:340px;width:100%;text-align:center;border:1px solid var(--border);box-shadow:0 24px 64px rgba(0,0,0,0.15)}
+.confirm-icon{font-size:36px;margin-bottom:12px;display:block}
+.confirm-actions{display:flex;gap:8px;justify-content:center}
+.confirm-stay{padding:8px 16px;border-radius:var(--radius-xs);border:1px solid var(--border-mid);background:var(--surface3);font-family:inherit;font-size:13.33px;font-weight:600;cursor:pointer;color:var(--ink-mid);transition:all var(--t)}
+.confirm-stay:hover{color:var(--ink);border-color:var(--border-strong)}
+.confirm-leave{padding:8px 16px;border-radius:var(--radius-xs);border:none;background:var(--red);color:#fff;font-family:inherit;font-size:13.33px;font-weight:600;cursor:pointer;transition:all var(--t)}
+.confirm-leave:hover{background:#a93226}
+
+/* FAB */
+.fab{position:fixed;bottom:24px;left:24px;background:var(--ink);color:#fff;border:none;border-radius:980px;padding:12px 24px;font-family:'Rubik',sans-serif;font-size:16px;font-weight:500;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.20);transition:all var(--t);display:flex;align-items:center;gap:8px;z-index:50;letter-spacing:-.01em}
+.fab:hover{background:#2d2d2f;transform:scale(1.02);box-shadow:0 8px 24px rgba(0,0,0,0.25)}
+.empty-state{text-align:center;padding:60px;color:var(--ink-light)}
+.empty-state p{font-size:16px}
+.item-card.gift-card{border-color:rgba(196,125,0,0.3)}
+.item-card.gift-card::after{content:'🎁';position:absolute;top:8px;left:8px;font-size:14px;line-height:1}
+.gift-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.11px;font-weight:500;color:#a86800;background:rgba(196,125,0,0.10);padding:4px 8px;border-radius:var(--radius-xs);border:1px solid rgba(196,125,0,0.20)}
+
+@media(max-width:640px){
+  .summary-row{grid-template-columns:repeat(2,1fr)}
+  .stat-chip.total{display:none}
+  .stat-chip.purchased{display:none}
+  .items-grid{grid-template-columns:1fr}
+
+  /* Category — tighter on mobile */
+  .category-header{padding:10px 12px;gap:6px}
+  .cat-title-btn{font-size:16px}
+  .category-count{font-size:13.33px;padding:2px 8px}
+  .category-budget{font-size:16px}
+  .items-wrap{padding:8px}
+
+  /* Category separator — strong visual break between categories on mobile */
+  .category-section{margin-bottom:0;border-radius:0;border-left:none;border-right:none;border-top:none;border-bottom:1px solid var(--border)}
+  .category-section:first-child{border-top:1px solid var(--border)}
+  .category-header{background:var(--bg);border-top:2px solid var(--border-mid);padding:16px 16px 12px}
+  .cat-title-btn{font-size:18.2px;font-weight:500;letter-spacing:-.02em}
+  .category-section + .category-section{margin-top:16px}
+
+  /* Card — tighter on mobile */
+  .item-card{padding:16px}
+  .card-actions{flex-wrap:nowrap}
+  .btn-buy{font-size:13.33px;padding:10px 8px}
+  .btn-edit,.btn-delete{padding:10px 12px;font-size:16px;min-width:44px;min-height:44px}
+
+  /* Filters — horizontal scroll, no wrap */
+  .filters-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .cat-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+  /* Modal — full screen feel */
+  .modal{border-radius:var(--radius-md) var(--radius-md) 0 0;max-height:94vh;position:fixed;bottom:0;left:0;right:0;width:100%;max-width:100%}
+  .modal-overlay{align-items:flex-end;padding:0}
+
+  /* Modal footer — buttons on right (left in RTL = action side) */
+  .modal-footer{justify-content:flex-end;padding:12px 16px}
+
+  /* Header search — slightly narrower */
+  .header-search{max-width:160px}
+  .logo{font-size:16px}
+
+  /* Progress sticky offset */
+  .progress-section{top:52px}
+
+  /* Bigger touch targets for filter buttons */
+  .filter-btn{padding:8px 12px;font-size:13.33px;min-height:36px}
+  .cat-tab{min-height:36px}
+
+  /* Summary cards — compact */
+  .summary-card{padding:12px}
+  .summary-card .value{font-size:23.04px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="חיפוש מוצר..." oninput="renderAll()">
+    </div>
+    <h1 class="logo">BabyDeLaPuff</h1>
+    <div class="header-stats">
+      <div class="stat-chip total" id="hdrTotal">0 מוצרים</div>
+      <div class="stat-chip purchased" id="hdrPurchased">0 נרכשו ✓</div>
+      <div class="stat-chip budget" id="hdrBudget">₪0</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="summary-row">
+    <div class="summary-card blue"><p class="label">סה״כ מוצרים</p><h4 class="value" id="sumTotal">0</h4><small class="sub">ברשימה</small></div>
+    <div class="summary-card green"><p class="label">נרכשו</p><h4 class="value" id="sumPurchased">0</h4><small class="sub" id="sumPurchasedSub">₪0 הוצאו</small></div>
+    <div class="summary-card red"><p class="label">נותרו לקנייה</p><h4 class="value" id="sumRemaining">0</h4><small class="sub" id="sumRemainingBudget">₪0 מתוכנן</small></div>
+    <div class="summary-card"><p class="label">חובה לפני לידה</p><h4 class="value" id="sumMust" style="color:var(--red)">0</h4><small class="sub">עדיין לא נרכשו</small></div>
+  </div>
+
+  <div class="progress-section">
+    <span class="progress-label">התקדמות קנייה</span>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+    <span class="progress-pct" id="progressPct">0%</span>
+  </div>
+
+  <div class="cat-nav-wrap">
+    <div class="cat-nav-header" onclick="toggleCatNav()">
+      <h6 class="cat-nav-title">🗂️ סינון קטגוריות</h6>
+      <button class="cat-nav-toggle" id="catNavToggle">הצג ▼</button>
+    </div>
+    <div id="catNavTabs" class="cat-tabs hidden"></div>
+  </div>
+
+  <div class="filters-row">
+    <span class="filter-label">סינון:</span>
+    <button class="filter-btn active" onclick="setFilter('all',this)">הכל</button>
+    <button class="filter-btn must" onclick="setFilter('must',this)">🔴 חובה</button>
+    <button class="filter-btn rec" onclick="setFilter('rec',this)">🟡 מומלץ</button>
+    <button class="filter-btn wait" onclick="setFilter('wait',this)">🟢 אפשר לחכות</button>
+    <button class="filter-btn" onclick="setFilter('notbought',this)">⬜ לא נרכשו</button>
+    <button class="filter-btn" onclick="setFilter('bought',this)">✅ נרכשו</button>
+    <button class="filter-btn eilat" onclick="setFilter('eilat',this)">✈️ אילת</button>
+  </div>
+
+  <div id="categoriesContainer"></div>
+</main>
+
+<button class="fab" onclick="openAddModal(null)">＋ הוסף מוצר</button>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay hidden" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h5 class="modal-title" id="modalTitle">עריכת מוצר</h5>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
+      <div class="form-row">
+        <label class="form-label">שם המוצר *</label>
+        <input type="text" class="form-input" id="editName" placeholder="שם המוצר">
+      </div>
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <label class="form-label">קטגוריה</label>
+          <select class="form-select" id="editCategory">
+            <option>שינה</option><option>רכב ונסיעות</option><option>עגלות וטיולים</option>
+            <option>החתלה</option><option>רחצה וטיפוח</option><option>בגדים וטקסטיל</option>
+            <option>האכלה</option><option>הנקה ושאיבה</option><option>הרגעה ומשחק</option>
+            <option>ציוד לבית</option><option>בריאות ועזרה ראשונה</option><option>כביסה וניקיון</option>
+            <option>תיק לידה / יציאה מהבית</option><option>בית חולים</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">עדיפות</label>
+          <select class="form-select" id="editPriority">
+            <option value="must">🔴 חובה לפני הלידה</option>
+            <option value="rec">🟡 מומלץ</option>
+            <option value="wait">🟢 אפשר לחכות</option>
+            <option value="no">⚪ לא חובה</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <label class="form-label">כמות</label>
+          <input type="number" class="form-input" id="editQty" placeholder="1" min="1">
+        </div>
+        <div>
+          <label class="form-label">מותג / דגם</label>
+          <input type="text" class="form-input" id="editBrand" placeholder="מותג">
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">חנות / ספק</label>
+        <input type="text" class="form-input" id="editStore" placeholder="שם החנות">
+      </div>
+      <div class="form-row">
+        <label class="form-label">💰 מחיר</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div>
+            <input type="number" class="form-input" id="editPrice" placeholder="מחיר בארץ (₪)">
+            <small style="display:block;margin-top:4px;padding-right:2px;color:var(--ink-light)">מחיר רגיל בארץ</small>
+          </div>
+          <div class="eilat-section">
+            <input type="number" class="form-input" id="editPriceEilat" placeholder="מחיר אילת (₪)" style="background:#fff">
+            <small style="display:block;margin-top:4px;padding-right:2px;color:var(--cyan)">✈️ מחיר באילת</small>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">הערות</label>
+        <textarea class="form-textarea" id="editNotes" placeholder="הערות, מה לבדוק, מידות..."></textarea>
+      </div>
+      <div class="form-row">
+        <label class="form-label">🔗 קישור למוצר</label>
+        <input type="url" class="form-input" id="editUrl" placeholder="https://..." oninput="onUrlInput()" dir="ltr">
+        <div class="fetching-indicator" id="fetchStatus" style="display:none">⏳ שולף תמונה מהאתר...</div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">🖼️ תמונת המוצר</label>
+        <div class="img-preview-wrap" id="imgPreviewWrap">
+          <img id="editImgPreview" src="" style="display:none">
+          <div class="img-placeholder" id="imgPlaceholder"><span>📷</span>לחצי להעלאת תמונה ידנית</div>
+          <input type="file" accept="image/*" id="editImgFile" onchange="onImgFileChange(event)">
+        </div>
+        <button type="button" class="btn-remove-img" id="btnRemoveImg" style="display:none" onclick="removeImg()">🗑️ הסר תמונה</button>
+        <input type="hidden" id="editImgData">
+      </div>
+      <div class="form-row" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="editPurchased" style="width:16px;height:16px;accent-color:var(--green)">
+          <span style="font-size:13.33px;font-weight:600;color:var(--ink-mid)">✅ נרכש</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="editEilat" style="width:16px;height:16px;accent-color:var(--cyan)">
+          <span style="font-size:13.33px;font-weight:600;color:var(--ink-mid)">✈️ לקנייה באילת</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer" title="המוצר ניתן במתנה ולא ישפיע על סכום ההוצאה">
+          <input type="checkbox" id="editGift" style="width:16px;height:16px;accent-color:#c47d00">
+          <span style="font-size:13.33px;font-weight:600;color:var(--ink-mid)">🎁 מתנה — לא כולל בהוצאה</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-delete-item" id="btnDeleteItem" style="display:none" onclick="deleteCurrentItem()">🗑️ מחק מוצר</button>
+      <div class="footer-right">
+        <button class="btn-cancel" onclick="closeModal()">ביטול</button>
+        <button class="btn-save" onclick="saveItem()">שמור ✓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DISCARD -->
+<div class="confirm-overlay hidden" id="confirmOverlay">
+  <div class="confirm-box">
+    <span class="confirm-icon">🤔</span>
+    <h4 class="confirm-title">לבטל את השינויים?</h4>
+    <p class="confirm-sub" style="margin:8px 0 20px">המידע שהוספת לא יישמר.<br>בטוחה שברצונך לצאת?</p>
+    <div class="confirm-actions">
+      <button class="confirm-stay" onclick="dismissConfirm()">המשך עריכה</button>
+      <button class="confirm-leave" onclick="forceCloseModal()">כן, בטלי</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="confirm-overlay hidden" id="confirmDeleteOverlay">
+  <div class="confirm-box">
+    <span class="confirm-icon">🗑️</span>
+    <h4 class="confirm-title" id="confirmDeleteTitle">למחוק את המוצר?</h4>
+    <p class="confirm-sub" style="margin:8px 0 20px">פעולה זו לא ניתנת לביטול.</p>
+    <div class="confirm-actions">
+      <button class="confirm-stay" onclick="document.getElementById('confirmDeleteOverlay').classList.add('hidden')">ביטול</button>
+      <button class="confirm-leave" onclick="confirmDelete()">כן, מחקי</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+const STORAGE_KEY='babylapuff_v4';
+const DEFAULT_CAT_ORDER=['שינה','רכב ונסיעות','עגלות וטיולים','החתלה','רחצה וטיפוח','בגדים וטקסטיל','האכלה','הנקה ושאיבה','הרגעה ומשחק','ציוד לבית','בריאות ועזרה ראשונה','כביסה וניקיון','תיק לידה / יציאה מהבית','בית חולים'];
+const INITIAL_DATA=[
+  {id:1,name:"שק שינה Boho",cat:"שינה",priority:"must",price:110,priceEilat:null,qty:7,brand:"Tiny Love",store:"שילב",notes:"7 יחידות",purchased:false,eilat:true},
+  {id:2,name:"מיטת תינוק / עריסה בטוחה",cat:"שינה",priority:"must",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"אזור שינה נפרד ובטוח, משטח קשיח",purchased:false,eilat:false},
+  {id:3,name:"מזרן תינוק",cat:"שינה",priority:"must",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"קשיח, שטוח, מתאים בדיוק למיטה",purchased:false,eilat:false},
+  {id:4,name:"סדינים לתינוק",cat:"שינה",priority:"must",price:null,priceEilat:null,qty:2,brand:"",store:"",notes:"לפחות 2 להחלפה",purchased:false,eilat:false},
+  {id:5,name:"שמיכה לתינוק",cat:"שינה",priority:"wait",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"לא לשימוש רופף בזמן שינה",purchased:false,eilat:false},
+  {id:6,name:"כיסא בטיחות Nuna PRUU aire",cat:"רכב ונסיעות",priority:"must",price:null,priceEilat:1651.91,qty:1,brand:"Nuna",store:"מוצצים",notes:"Caviar. לוודא התקנה מקצועית",purchased:false,eilat:true},
+  {id:7,name:"מראה לרכב",cat:"רכב ונסיעות",priority:"wait",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"לא חובה להתחלה",purchased:false,eilat:false},
+  {id:8,name:"Nuna MIXX next",cat:"עגלות וטיולים",priority:"must",price:null,priceEilat:5330.51,qty:1,brand:"Nuna",store:"מוצצים",notes:"Cedar. לוודא מה כלול באריזה",purchased:false,eilat:true},
+  {id:9,name:"עריסה לעגלה",cat:"עגלות וטיולים",priority:"rec",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"לוודא אם כלולה בעגלה",purchased:false,eilat:false},
+  {id:10,name:"מגן גשם לעגלה",cat:"עגלות וטיולים",priority:"rec",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"לוודא אם כלול בעגלה",purchased:false,eilat:false},
+  {id:11,name:"תיק עגלה",cat:"עגלות וטיולים",priority:"wait",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:12,name:"משטח החתלה PU",cat:"החתלה",priority:"must",price:null,priceEilat:168.64,qty:1,brand:"",store:"מוצצים",notes:"50×70 ס״מ",purchased:false,eilat:true},
+  {id:13,name:"חיתולים לתינוק NB/מידה 1",cat:"החתלה",priority:"must",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"להתחיל עם חבילה אחת",purchased:false,eilat:false},
+  {id:14,name:"מגבונים ללא בישום",cat:"החתלה",priority:"must",price:null,priceEilat:null,qty:2,brand:"",store:"",notes:"עדינים וללא בישום",purchased:false,eilat:false},
+  {id:15,name:"קרם החתלה",cat:"החתלה",priority:"rec",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"מתאים לעור תינוק",purchased:false,eilat:false},
+  {id:16,name:"פח חיתולים",cat:"החתלה",priority:"wait",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"לא חובה אם מסתדרים עם פח רגיל",purchased:false,eilat:false},
+  {id:17,name:"אמבטיה מתקפלת עם טרמומטר",cat:"רחצה וטיפוח",priority:"must",price:null,priceEilat:101.62,qty:1,brand:"Baby Touch",store:"מוצצים",notes:"",purchased:false,eilat:true},
+  {id:18,name:"מושב אמבט מתכוונן",cat:"רחצה וטיפוח",priority:"no",price:null,priceEilat:34,qty:1,brand:"שילב",store:"שילב",notes:"לא לשימוש ללא השגחה",purchased:false,eilat:true},
+  {id:19,name:"מגבות קפוצ׳ון",cat:"רחצה וטיפוח",priority:"rec",price:null,priceEilat:null,qty:2,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:20,name:"סבון/תחליב רחצה לתינוק",cat:"רחצה וטיפוח",priority:"rec",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"עדין וללא בישום חזק",purchased:false,eilat:false},
+  {id:21,name:"מברשת שיער לתינוק",cat:"רחצה וטיפוח",priority:"wait",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:22,name:"חמישיית חיתולי טטרה",cat:"בגדים וטקסטיל",priority:"must",price:null,priceEilat:40,qty:1,brand:"Minene",store:"מוצצים",notes:"40 ₪ למארז 5 יח׳",purchased:false,eilat:true},
+  {id:23,name:"בגדי גוף",cat:"בגדים וטקסטיל",priority:"must",price:null,priceEilat:null,qty:6,brand:"",store:"",notes:"לקנות בכמה מידות",purchased:false,eilat:false},
+  {id:24,name:"אוברולים / רגליות",cat:"בגדים וטקסטיל",priority:"must",price:null,priceEilat:null,qty:5,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:25,name:"גרביים",cat:"בגדים וטקסטיל",priority:"rec",price:null,priceEilat:null,qty:3,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:26,name:"כובעים",cat:"בגדים וטקסטיל",priority:"rec",price:null,priceEilat:null,qty:2,brand:"",store:"",notes:"להימנע מכובע בזמן שינה בתוך הבית",purchased:false,eilat:false},
+  {id:27,name:"בקבוקים",cat:"האכלה",priority:"rec",price:null,priceEilat:null,qty:4,brand:"",store:"",notes:"לוודא תאימות לפטמות ולמשאבה",purchased:false,eilat:false},
+  {id:28,name:"מברשת לניקוי בקבוקים",cat:"האכלה",priority:"must",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:29,name:"מתקן ייבוש בקבוקים",cat:"האכלה",priority:"rec",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:30,name:"Baby Brezza Bottle Washer Pro",cat:"האכלה",priority:"wait",price:null,priceEilat:1450,qty:1,brand:"Baby Brezza",store:"סופר-פארם",notes:"לבדוק התאמה לבקבוקים ולחלקי משאבה",purchased:false,eilat:true},
+  {id:31,name:"סטריליזטור",cat:"האכלה",priority:"wait",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"לא הכרחי אם יש פתרון ניקוי אחר",purchased:false,eilat:false},
+  {id:32,name:"מחמם בקבוקים",cat:"האכלה",priority:"wait",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"רק אם יש צורך בפועל",purchased:false,eilat:false},
+  {id:33,name:"משאבת חלב לבישה",cat:"הנקה ושאיבה",priority:"rec",price:null,priceEilat:1290,qty:1,brand:"Annabella",store:"שילב",notes:"לוודא מידות מגן והתאמה",purchased:false,eilat:true},
+  {id:34,name:"שקיות/מיכלי אחסון חלב",cat:"הנקה ושאיבה",priority:"wait",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"לקנות לפי הצורך אחרי תחילת השאיבה",purchased:false,eilat:false},
+  {id:35,name:"רפידות הנקה",cat:"הנקה ושאיבה",priority:"rec",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:36,name:"מוצצים",cat:"הרגעה ומשחק",priority:"rec",price:null,priceEilat:null,qty:2,brand:"",store:"",notes:"לא חייבים סטוק גדול",purchased:false,eilat:false},
+  {id:37,name:"4moms MamaRoo",cat:"הרגעה ומשחק",priority:"wait",price:1159,priceEilat:null,qty:1,brand:"4moms",store:"KSP",notes:"לא לשמש כמשטח שינה",purchased:false,eilat:false},
+  {id:38,name:"משטח פעילות",cat:"הרגעה ומשחק",priority:"wait",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:39,name:"מד טמפרטורה ולחות Beurer HM16",cat:"ציוד לבית",priority:"rec",price:null,priceEilat:89,qty:1,brand:"Beurer",store:"שילב",notes:"",purchased:false,eilat:true},
+  {id:40,name:"מוניטור וידאו HDS2",cat:"בריאות ועזרה ראשונה",priority:"rec",price:null,priceEilat:1000,qty:1,brand:"BabySense",store:"שילב",notes:"",purchased:false,eilat:true},
+  {id:41,name:"מדחום לתינוק",cat:"בריאות ועזרה ראשונה",priority:"must",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"מוצר אמין למדידת תינוקות",purchased:false,eilat:false},
+  {id:42,name:"קוצץ ציפורניים / פצירה",cat:"בריאות ועזרה ראשונה",priority:"rec",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:43,name:"ערכת עזרה ראשונה בסיסית",cat:"בריאות ועזרה ראשונה",priority:"rec",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:44,name:"חומר כביסה לתינוק",cat:"כביסה וניקיון",priority:"rec",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:45,name:"סל כביסה",cat:"כביסה וניקיון",priority:"wait",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:46,name:"תיק החתלה",cat:"תיק לידה / יציאה מהבית",priority:"rec",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:47,name:"משטח החתלה נייד",cat:"תיק לידה / יציאה מהבית",priority:"rec",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:48,name:"מנשא",cat:"תיק לידה / יציאה מהבית",priority:"wait",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"תמיכה נכונה בראש ובצוואר",purchased:false,eilat:false},
+  {id:49,name:"בגדי יציאה לתינוק",cat:"בית חולים",priority:"must",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"",purchased:false,eilat:false},
+  {id:50,name:"חיתולים לתינוק לבית חולים",cat:"בית חולים",priority:"must",price:null,priceEilat:null,qty:1,brand:"",store:"",notes:"לפי הנחיות בית החולים",purchased:false,eilat:false},
+];
+
+let state={items:[],filter:'all',collapsed:{},activeCats:new Set(),catNavOpen:false,catOrder:[...DEFAULT_CAT_ORDER]};
+let nextId=100,editingId=null,isDirty=false,pendingDeleteId=null,dragSrcCat=null,dragSrcEl=null;
+
+function loadState(){
+  try{
+    const saved=localStorage.getItem(STORAGE_KEY);
+    if(saved){
+      const p=JSON.parse(saved);
+      if(!Array.isArray(p.items))throw new Error('bad');
+      state.items=p.items;state.collapsed=p.collapsed||{};
+      state.catNavOpen=p.catNavOpen||false;state.activeCats=new Set(p.activeCats||[]);
+      state.catOrder=p.catOrder||[...DEFAULT_CAT_ORDER];
+      nextId=Math.max(...state.items.map(i=>i.id),99)+1;
+    }else{state.items=JSON.parse(JSON.stringify(INITIAL_DATA));}
+  }catch(e){localStorage.removeItem(STORAGE_KEY);state.items=JSON.parse(JSON.stringify(INITIAL_DATA));}
+}
+function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({items:state.items,collapsed:state.collapsed,catNavOpen:state.catNavOpen,activeCats:[...state.activeCats],catOrder:state.catOrder}));}catch(e){}}
+function getOrderedCats(){const ex=new Set(state.items.map(i=>i.cat));const o=state.catOrder.filter(c=>ex.has(c));state.items.forEach(i=>{if(!o.includes(i.cat))o.push(i.cat);});return o;}
+function getVisibleCats(){const o=getOrderedCats();return state.activeCats.size===0?o:o.filter(c=>state.activeCats.has(c));}
+
+function toggleCatNav(){
+  state.catNavOpen=!state.catNavOpen;
+  const tabs=document.getElementById('catNavTabs');
+  const btn=document.getElementById('catNavToggle');
+  if(state.catNavOpen){tabs.classList.remove('hidden');btn.textContent='הסתר ▲';}
+  else{tabs.classList.add('hidden');btn.textContent='הצג ▼';}
+  saveState();
+}
+function renderCatNav(){
+  const ordered=getOrderedCats();
+  const btn=document.getElementById('catNavToggle');
+  const tabs=document.getElementById('catNavTabs');
+  btn.textContent=state.catNavOpen?'הסתר ▲':'הצג ▼';
+  if(state.catNavOpen)tabs.classList.remove('hidden');else tabs.classList.add('hidden');
+  let html=`<button class="cat-tab cat-tab-all ${state.activeCats.size===0?'active':''}" onclick="toggleCatFilter('__all__')">הכל</button>`;
+  ordered.forEach(cat=>{
+    const active=state.activeCats.has(cat)?'active':'';
+    html+=`<button class="cat-tab ${active}" data-cat="${escAttr(cat)}" onclick="toggleCatFilterEl(this)">${escHtml(cat)}</button>`;
+  });
+  tabs.innerHTML=html;
+}
+function toggleCatFilter(cat){if(cat==='__all__'){state.activeCats.clear();}else{if(state.activeCats.has(cat))state.activeCats.delete(cat);else state.activeCats.add(cat);}saveState();renderAll();}
+function toggleCatFilterEl(el){toggleCatFilter(el.dataset.cat);}
+
+function filterItems(items){
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  const vis=getVisibleCats();
+  return items.filter(item=>{
+    if(!vis.includes(item.cat))return false;
+    if(state.filter==='must'&&item.priority!=='must')return false;
+    if(state.filter==='rec'&&item.priority!=='rec')return false;
+    if(state.filter==='wait'&&item.priority!=='wait')return false;
+    if(state.filter==='bought'&&!item.purchased)return false;
+    if(state.filter==='notbought'&&item.purchased)return false;
+    if(state.filter==='eilat'&&!item.eilat)return false;
+    if(q&&!item.name.toLowerCase().includes(q)&&!(item.brand||'').toLowerCase().includes(q)&&!item.cat.toLowerCase().includes(q))return false;
+    return true;
+  });
+}
+function priorityLabel(p){return{must:'חובה',rec:'מומלץ',wait:'אחר כך',no:'לא חובה'}[p]||p;}
+function priorityClass(p){return{must:'badge-must',rec:'badge-rec',wait:'badge-wait',no:'badge-no'}[p]||'badge-no';}
+function calcStats(){
+  const items=state.items;const purch=items.filter(i=>i.purchased);const notP=items.filter(i=>!i.purchased);
+  const spent=purch.filter(i=>!i.gift).reduce((s,i)=>s+(i.priceEilat||i.price||0),0);
+  const plan=notP.filter(i=>!i.gift).reduce((s,i)=>s+(i.priceEilat||i.price||0),0);
+  const pct=items.length?Math.round((purch.length/items.length)*100):0;
+  return{total:items.length,purchased:purch.length,remaining:notP.length,mustLeft:notP.filter(i=>i.priority==='must').length,budgetSpent:spent,budgetPlan:plan,pct};
+}
+function renderStats(){
+  const s=calcStats();
+  document.getElementById('sumTotal').textContent=s.total;
+  document.getElementById('sumPurchased').textContent=s.purchased;
+  document.getElementById('sumPurchasedSub').textContent='₪'+s.budgetSpent.toLocaleString('he-IL',{maximumFractionDigits:0});
+  document.getElementById('sumRemaining').textContent=s.remaining;
+  document.getElementById('sumRemainingBudget').textContent='₪'+s.budgetPlan.toLocaleString('he-IL',{maximumFractionDigits:0})+' מתוכנן';
+  document.getElementById('sumMust').textContent=s.mustLeft;
+  document.getElementById('progressBar').style.width=s.pct+'%';
+  document.getElementById('progressPct').textContent=s.pct+'%';
+  document.getElementById('hdrTotal').textContent=s.total+' מוצרים';
+  document.getElementById('hdrPurchased').textContent=s.purchased+' נרכשו ✓';
+  document.getElementById('hdrBudget').textContent='₪'+(s.budgetSpent+s.budgetPlan).toLocaleString('he-IL',{maximumFractionDigits:0});
+}
+function renderAll(){
+  renderStats();renderCatNav();
+  const container=document.getElementById('categoriesContainer');
+  const filtered=filterItems(state.items);
+  const visCats=getVisibleCats();
+  let html='';
+  visCats.forEach(cat=>{
+    const catItems=filtered.filter(i=>i.cat===cat);if(!catItems.length)return;
+    const allCat=state.items.filter(i=>i.cat===cat);
+    const budget=allCat.reduce((s,i)=>s+(i.priceEilat||i.price||0),0);
+    const collapsed=state.collapsed[cat];
+    const chevClass=collapsed?'':'open';
+    const catAttr=escAttr(cat);
+    html+=`<section class="category-section" draggable="true" data-cat="${catAttr}" ondragstart="onDragStart(event)" ondragover="onDragOver(event)" ondrop="onDrop(event)" ondragleave="onDragLeave(event)" ondragend="onDragEnd(event)" aria-label="${escHtml(cat)}">
+      <div class="category-header">
+        <span class="drag-handle" aria-hidden="true">⠿</span>
+        <button class="cat-title-btn" data-cat="${catAttr}" onclick="toggleCategoryEl(this)">${escHtml(cat)}</button>
+        <span class="category-count"><strong>${catItems.length}</strong> <small>מוצרים</small></span>
+        ${budget?`<span class="category-budget">₪${budget.toLocaleString('he-IL',{maximumFractionDigits:0})}</span>`:''}
+        <span class="category-chevron ${chevClass}" data-cat="${catAttr}" onclick="toggleCategoryEl(this)" aria-hidden="true">▼</span>
+      </div>`;
+    if(!collapsed){html+=`<div class="items-wrap"><div class="items-grid">`;catItems.forEach(item=>{html+=renderCard(item);});html+=`</div></div>`;}
+    html+=`</section>`;
+  });
+  if(!html)html=`<div class="empty-state"><p>לא נמצאו מוצרים תואמים</p></div>`;
+  container.innerHTML=html;
+  // Attach touch drag to each category handle
+  container.querySelectorAll('.category-section').forEach(section=>{
+    const handle=section.querySelector('.drag-handle');
+    if(handle)initTouchDrag(handle,section);
+  });
+}
+
+function renderCard(item){
+  const pc=item.purchased?'purchased-card':'';
+  const eilatClass=item.eilat?'eilat-card':'';
+  const btnClass=item.purchased?'is-bought':'not-bought';
+  const btnText=item.purchased?'✓ נרכש':'סמן כנרכש';
+  const eilatBadge=item.eilat?`<span class="eilat-badge">✈️ אילת</span>`:''
+  const giftBadge=item.gift?`<span class="gift-badge">🎁 מתנה</span>`:'';
+  let priceHtml='';
+  if(item.price||item.priceEilat){
+    const bp=item.price?item.price*(item.qty||1):null;
+    const ep=item.priceEilat?item.priceEilat*(item.qty||1):null;
+    if(bp&&ep){
+      priceHtml=`<h5 class="card-price">₪${bp.toLocaleString('he-IL',{maximumFractionDigits:0})} <span class="card-price-sub">בארץ</span></h5><small class="card-price-eilat">✈️ באילת: ₪${ep.toLocaleString('he-IL',{maximumFractionDigits:0})}</small>`;
+    }else if(ep){
+      priceHtml=`<h5 class="card-price">₪${ep.toLocaleString('he-IL',{maximumFractionDigits:0})} <span class="card-price-sub">✈️ מחיר אילת${item.qty>1?' × '+item.qty:''}</span></h5>`;
+    }else if(bp){
+      priceHtml=`<h5 class="card-price">₪${bp.toLocaleString('he-IL',{maximumFractionDigits:0})}${item.qty>1?` <span class="card-price-sub">× ${item.qty}</span>`:''}</h5>`;
+    }
+  }
+  const storeLine=item.store?`<span class="store-tag">🏪 ${escHtml(item.store)}</span>`:'';
+  const brandLine=item.brand?`<span class="meta-item"><strong>${escHtml(item.brand)}</strong></span>`:'';
+  const qtyLine=item.qty>1?`<span class="meta-item">כמות: <strong>${item.qty}</strong></span>`:'';
+  const notes=item.notes?`<p class="card-notes">${escHtml(item.notes)}</p>`:'';
+  let imgBlock='';
+  if(item.imgData){
+    const linkBtn=item.url?`<a class="card-img-link" href="${escHtml(item.url)}" target="_blank" rel="noopener">🔗 לאתר</a>`:'';
+    imgBlock=`<div class="card-img-wrap"><img src="${item.imgData}" alt="">${linkBtn}</div>`;
+  }else if(item.url){
+    imgBlock=`<a class="card-link-only" href="${escHtml(item.url)}" target="_blank" rel="noopener">🔗 פתח קישור למוצר</a>`;
+  }
+    const giftClass=item.gift?'gift-card':''
+  return `<article class="item-card ${pc} ${eilatClass} ${giftClass}" id="card-${item.id}" aria-label="${escHtml(item.name)}">
+    ${imgBlock}
+    <div class="card-top"><h6 class="card-name">${escHtml(item.name)}</h6><span class="priority-badge ${priorityClass(item.priority)}">${priorityLabel(item.priority)}</span></div>
+    <div class="card-meta">${brandLine}${qtyLine}${storeLine}${eilatBadge}${giftBadge}</div>
+    ${priceHtml}${notes}
+    <div class="card-actions">
+      <button class="btn-buy ${btnClass}" onclick="togglePurchased(${item.id})">${btnText}</button>
+      <button class="btn-edit" onclick="openEditModal(${item.id})" title="עריכה">✏️</button>
+    </div>
+  </article>`;
+}
+
+function escHtml(s){return(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function escAttr(s){return(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function togglePurchased(id){const item=state.items.find(i=>i.id===id);if(item){item.purchased=!item.purchased;saveState();renderAll();}}
+function toggleCategoryEl(el){const cat=el.dataset.cat;if(cat){state.collapsed[cat]=!state.collapsed[cat];saveState();renderAll();}}
+function setFilter(f,btn){state.filter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderAll();}
+
+/* ── DRAG & DROP (mouse + touch via Pointer Events) ── */
+let dragClone=null,dragOffX=0,dragOffY=0;
+
+function onDragStart(e){
+  const el=e.currentTarget;
+  dragSrcCat=el.dataset.cat;dragSrcEl=el;
+  e.dataTransfer.effectAllowed='move';
+  e.dataTransfer.setData('text/plain',dragSrcCat);
+  setTimeout(()=>{if(dragSrcEl)dragSrcEl.style.opacity='0.4';},0);
+}
+function onDragOver(e){e.preventDefault();e.dataTransfer.dropEffect='move';e.currentTarget.classList.add('drag-over');}
+function onDragLeave(e){e.currentTarget.classList.remove('drag-over');}
+function onDrop(e){
+  e.preventDefault();const tEl=e.currentTarget;tEl.classList.remove('drag-over');
+  const tCat=tEl.dataset.cat;if(!dragSrcCat||dragSrcCat===tCat)return;
+  reorderCats(dragSrcCat,tCat);
+}
+function onDragEnd(e){if(dragSrcEl)dragSrcEl.style.opacity='';dragSrcCat=null;dragSrcEl=null;document.querySelectorAll('.category-section').forEach(el=>el.classList.remove('drag-over'));}
+
+function reorderCats(srcCat,tgtCat){
+  const order=getOrderedCats();
+  const fi=order.indexOf(srcCat);const ti=order.indexOf(tgtCat);
+  if(fi<0||ti<0)return;
+  order.splice(fi,1);order.splice(ti,0,srcCat);
+  state.catOrder=order;saveState();renderAll();
+}
+
+/* Touch drag — fires from drag handle only */
+function initTouchDrag(handleEl,sectionEl){
+  handleEl.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse')return; // mouse handled by HTML5 drag
+    e.preventDefault();
+    dragSrcCat=sectionEl.dataset.cat;dragSrcEl=sectionEl;
+    const rect=sectionEl.getBoundingClientRect();
+    dragOffX=e.clientX-rect.left;dragOffY=e.clientY-rect.top;
+    // clone for visual drag ghost
+    dragClone=sectionEl.cloneNode(true);
+    dragClone.style.cssText=`position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;opacity:0.75;pointer-events:none;z-index:999;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.18);`;
+    document.body.appendChild(dragClone);
+    sectionEl.style.opacity='0.3';
+    document.addEventListener('pointermove',onTouchMove,{passive:false});
+    document.addEventListener('pointerup',onTouchEnd,{once:true});
+  },{passive:false});
+}
+
+function onTouchMove(e){
+  if(!dragClone)return;
+  e.preventDefault();
+  const x=e.clientX-dragOffX;const y=e.clientY-dragOffY;
+  dragClone.style.left=x+'px';dragClone.style.top=y+'px';
+  // find target under finger
+  dragClone.style.display='none';
+  const el=document.elementFromPoint(e.clientX,e.clientY);
+  dragClone.style.display='';
+  document.querySelectorAll('.category-section').forEach(s=>s.classList.remove('drag-over'));
+  const tgt=el&&el.closest('.category-section');
+  if(tgt&&tgt!==dragSrcEl)tgt.classList.add('drag-over');
+}
+
+function onTouchEnd(e){
+  document.removeEventListener('pointermove',onTouchMove);
+  if(dragClone){dragClone.remove();dragClone=null;}
+  if(dragSrcEl)dragSrcEl.style.opacity='';
+  // find drop target
+  const el=document.elementFromPoint(e.clientX,e.clientY);
+  const tgt=el&&el.closest('.category-section');
+  document.querySelectorAll('.category-section').forEach(s=>s.classList.remove('drag-over'));
+  if(tgt&&dragSrcCat&&tgt.dataset.cat!==dragSrcCat){
+    reorderCats(dragSrcCat,tgt.dataset.cat);
+  }
+  dragSrcCat=null;dragSrcEl=null;
+}
+
+function askDelete(id){const item=state.items.find(i=>i.id===id);if(!item)return;pendingDeleteId=id;document.getElementById('confirmDeleteTitle').textContent=`למחוק את "${item.name}"?`;document.getElementById('confirmDeleteOverlay').classList.remove('hidden');}
+function confirmDelete(){if(pendingDeleteId!==null){state.items=state.items.filter(i=>i.id!==pendingDeleteId);pendingDeleteId=null;saveState();}document.getElementById('confirmDeleteOverlay').classList.add('hidden');forceCloseModal();renderAll();}
+function deleteCurrentItem(){if(!editingId)return;askDelete(editingId);}
+function markDirty(){isDirty=true;}
+
+function openAddModal(cat){
+  editingId=null;isDirty=false;
+  document.getElementById('modalTitle').textContent='הוספת מוצר חדש';
+  ['editId','editName','editPrice','editPriceEilat','editBrand','editStore','editNotes','editUrl','editImgData'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('editCategory').value=cat||'שינה';
+  document.getElementById('editPriority').value='must';
+  document.getElementById('editQty').value=1;
+  document.getElementById('editPurchased').checked=false;
+  document.getElementById('editEilat').checked=false;
+  document.getElementById('editGift').checked=false;
+  document.getElementById('fetchStatus').style.display='none';
+  document.getElementById('btnDeleteItem').style.display='none';
+  resetImgPreview();
+  document.getElementById('modalOverlay').classList.remove('hidden');
+  setTimeout(attachDirtyListeners,50);
+}
+function openEditModal(id){
+  const item=state.items.find(i=>i.id===id);if(!item)return;
+  editingId=id;isDirty=false;
+  document.getElementById('modalTitle').textContent='עריכת מוצר';
+  document.getElementById('editId').value=id;
+  document.getElementById('editName').value=item.name;
+  document.getElementById('editCategory').value=item.cat;
+  document.getElementById('editPriority').value=item.priority;
+  document.getElementById('editPrice').value=item.price||'';
+  document.getElementById('editPriceEilat').value=item.priceEilat||'';
+  document.getElementById('editQty').value=item.qty||1;
+  document.getElementById('editBrand').value=item.brand||'';
+  document.getElementById('editStore').value=item.store||'';
+  document.getElementById('editNotes').value=item.notes||'';
+  document.getElementById('editPurchased').checked=item.purchased;
+  document.getElementById('editEilat').checked=!!item.eilat;
+  document.getElementById('editGift').checked=!!item.gift;
+  document.getElementById('editUrl').value=item.url||'';
+  document.getElementById('editImgData').value=item.imgData||'';
+  document.getElementById('fetchStatus').style.display='none';
+  document.getElementById('btnDeleteItem').style.display='block';
+  if(item.imgData)showImgPreview(item.imgData);else resetImgPreview();
+  document.getElementById('modalOverlay').classList.remove('hidden');
+  setTimeout(attachDirtyListeners,50);
+}
+function attachDirtyListeners(){document.querySelectorAll('#editName,#editCategory,#editPriority,#editPrice,#editPriceEilat,#editQty,#editBrand,#editStore,#editNotes,#editUrl,#editPurchased,#editEilat,#editGift').forEach(el=>{el.addEventListener('input',markDirty);el.addEventListener('change',markDirty);});}
+function closeModal(){if(isDirty){document.getElementById('confirmOverlay').classList.remove('hidden');return;}forceCloseModal();}
+function forceCloseModal(){document.getElementById('modalOverlay').classList.add('hidden');document.getElementById('confirmOverlay').classList.add('hidden');isDirty=false;editingId=null;}
+function dismissConfirm(){document.getElementById('confirmOverlay').classList.add('hidden');}
+function handleOverlayClick(e){if(e.target===document.getElementById('modalOverlay'))closeModal();}
+
+function saveItem(){
+  const name=document.getElementById('editName').value.trim();if(!name){alert('נא להזין שם מוצר');return;}
+  const data={name,cat:document.getElementById('editCategory').value,priority:document.getElementById('editPriority').value,
+    price:parseFloat(document.getElementById('editPrice').value)||null,
+    priceEilat:parseFloat(document.getElementById('editPriceEilat').value)||null,
+    qty:parseInt(document.getElementById('editQty').value)||1,
+    brand:document.getElementById('editBrand').value.trim(),store:document.getElementById('editStore').value.trim(),
+    notes:document.getElementById('editNotes').value.trim(),purchased:document.getElementById('editPurchased').checked,
+    eilat:document.getElementById('editEilat').checked,gift:document.getElementById('editGift').checked,url:document.getElementById('editUrl').value.trim(),
+    imgData:document.getElementById('editImgData').value||null};
+  if(editingId){const idx=state.items.findIndex(i=>i.id===editingId);if(idx>=0)state.items[idx]={...state.items[idx],...data};}
+  else{state.items.push({id:nextId++,...data});}
+  isDirty=false;saveState();forceCloseModal();renderAll();
+}
+function removeImg(){document.getElementById('editImgData').value='';document.getElementById('editImgFile').value='';resetImgPreview();markDirty();}
+function resetImgPreview(){const p=document.getElementById('editImgPreview');p.src='';p.style.display='none';document.getElementById('imgPlaceholder').style.display='flex';document.getElementById('btnRemoveImg').style.display='none';}
+function showImgPreview(src){const p=document.getElementById('editImgPreview');p.src=src;p.style.display='block';document.getElementById('imgPlaceholder').style.display='none';document.getElementById('btnRemoveImg').style.display='block';}
+function onImgFileChange(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{const d=ev.target.result;document.getElementById('editImgData').value=d;showImgPreview(d);markDirty();};reader.readAsDataURL(file);}
+
+let urlFetchTimer=null;
+function onUrlInput(){clearTimeout(urlFetchTimer);const url=document.getElementById('editUrl').value.trim();if(!url||!url.startsWith('http'))return;if(document.getElementById('editImgData').value)return;urlFetchTimer=setTimeout(()=>fetchImageFromUrl(url),900);markDirty();}
+async function fetchImageFromUrl(url){
+  const status=document.getElementById('fetchStatus');status.textContent='⏳ שולף תמונה מהאתר...';status.style.display='block';
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:500,messages:[{role:'user',content:`Extract main product image URL from: ${url}\nRespond ONLY with JSON: {"imageUrl":"https://..."} or {"imageUrl":null}`}],tools:[{type:'web_search_20250305',name:'web_search'}]})});
+    const data=await resp.json();const tb=data.content&&data.content.find(b=>b.type==='text');if(!tb)throw new Error();
+    const m=tb.text.match(/\{[\s\S]*"imageUrl"[\s\S]*\}/);if(!m)throw new Error();
+    const parsed=JSON.parse(m[0]);
+    if(parsed.imageUrl&&parsed.imageUrl.startsWith('http')){await loadImageAsBase64(parsed.imageUrl);status.style.display='none';}
+    else status.textContent='⚠️ לא נמצאה תמונה — ניתן להעלות ידנית';
+  }catch(e){status.textContent='⚠️ לא הצלחתי לשלוף תמונה — ניתן להעלות ידנית';}
+}
+async function loadImageAsBase64(imgUrl){
+  return new Promise(resolve=>{
+    const img=new Image();img.crossOrigin='anonymous';
+    img.onload=()=>{try{const c=document.createElement('canvas');const max=600;const s=Math.min(1,max/Math.max(img.width,img.height));c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',0.82);document.getElementById('editImgData').value=d;showImgPreview(d);resolve(true);}catch(e){resolve(false);}};
+    img.onerror=()=>resolve(false);img.src=imgUrl;
+  });
+}
+
+loadState();renderAll();
+</script>
+</body>
+</html>
