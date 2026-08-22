@@ -583,7 +583,7 @@ async function loadState(){
       if(Array.isArray(p.items)){
         state.items=p.items;
         state.collapsed=isMobile?{}:p.collapsed||{};
-        if(isMobile)collapseAllCats();
+        if(isMobile)collapseAllCats();else if(!Object.keys(p.collapsed||{}).length)collapseAllExceptFirst();
         state.catNavOpen=p.catNavOpen||false;state.activeCats=new Set(p.activeCats||[]);
         state.catOrder=p.catOrder||[...DEFAULT_CAT_ORDER];
         nextId=Math.max(...state.items.map(i=>i.id),99)+1;
@@ -602,13 +602,13 @@ async function loadState(){
       state.items=rows.map(rowToItem).filter(i=>i.id);
       nextId=Math.max(...state.items.map(i=>i.id),99)+1;
       // keep local UI prefs
-      try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const p=JSON.parse(saved);state.collapsed=isMobile?{}:p.collapsed||{};state.catNavOpen=p.catNavOpen||false;state.storeNavOpen=p.storeNavOpen||false;state.activeCats=new Set(p.activeCats||[]);state.activeStores=new Set(p.activeStores||[]);state.catOrder=p.catOrder||[...DEFAULT_CAT_ORDER];}else{collapseAllCats();}}catch(e){collapseAllCats();}
-      if(isMobile)collapseAllCats();
+      try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const p=JSON.parse(saved);state.collapsed=isMobile?{}:p.collapsed||{};state.catNavOpen=p.catNavOpen||false;state.storeNavOpen=p.storeNavOpen||false;state.activeCats=new Set(p.activeCats||[]);state.activeStores=new Set(p.activeStores||[]);state.catOrder=p.catOrder||[...DEFAULT_CAT_ORDER];}else{isMobile?collapseAllCats():collapseAllExceptFirst();}}catch(e){isMobile?collapseAllCats():collapseAllExceptFirst();}
+      if(isMobile)collapseAllCats();else if(!Object.keys(state.collapsed).length)collapseAllExceptFirst();
       saveLocal();renderAll();
       showSync('✅ מסונכרן','#1a7f37');setTimeout(hideSync,2000);
     } else if(json.ok && (!json.data || json.data.length<=1)){
       // Empty sheet — first time, push initial data
-      if(!state.items.length){state.items=JSON.parse(JSON.stringify(INITIAL_DATA));collapseAllCats();}
+      if(!state.items.length){state.items=JSON.parse(JSON.stringify(INITIAL_DATA));isMobile?collapseAllCats():collapseAllExceptFirst();}
       await saveState();
     } else {
       throw new Error('bad response');
@@ -616,7 +616,7 @@ async function loadState(){
   }catch(e){
     showSync('⚠️ לא הצלחתי להתחבר — עובד במצב מקומי','#c47d00');
     setTimeout(hideSync,3000);
-    if(!state.items.length){state.items=JSON.parse(JSON.stringify(INITIAL_DATA));collapseAllCats();renderAll();}
+    if(!state.items.length){state.items=JSON.parse(JSON.stringify(INITIAL_DATA));isMobile?collapseAllCats():collapseAllExceptFirst();renderAll();}
   }
 }
 
@@ -637,7 +637,8 @@ async function saveState(){
     else throw new Error();
   }catch(e){showSync('⚠️ שמירה מקומית בלבד','#c47d00');setTimeout(hideSync,3000);}
 }
-function collapseAllCats(){const cats=getOrderedCats();cats.forEach((c,i)=>state.collapsed[c]=i!==0);}
+function collapseAllCats(){const cats=getOrderedCats();cats.forEach(c=>state.collapsed[c]=true);}
+function collapseAllExceptFirst(){const cats=getOrderedCats();cats.forEach((c,i)=>state.collapsed[c]=i!==0);}
 function getOrderedCats(){const ex=new Set(state.items.map(i=>i.cat));const o=state.catOrder.filter(c=>ex.has(c));state.items.forEach(i=>{if(!o.includes(i.cat))o.push(i.cat);});return o;}
 function getVisibleCats(){const o=getOrderedCats();return state.activeCats.size===0?o:o.filter(c=>state.activeCats.has(c));}
 
