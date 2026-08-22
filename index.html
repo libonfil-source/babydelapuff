@@ -336,6 +336,7 @@ main{max-width:1280px;margin:0 auto;padding:20px 20px 80px}
     <button class="filter-btn" onclick="setFilter('notbought',this)">⬜ לא נרכשו</button>
     <button class="filter-btn" onclick="setFilter('bought',this)">✅ נרכשו</button>
     <button class="filter-btn eilat" onclick="setFilter('eilat',this)">✈️ אילת</button>
+    <button class="filter-btn" onclick="setFilter('gift',this)">🎁 מתנה</button>
   </div>
 
   <div id="categoriesContainer"></div>
@@ -662,6 +663,7 @@ function filterItems(items){
     if(state.filter==='bought'&&!item.purchased)return false;
     if(state.filter==='notbought'&&item.purchased)return false;
     if(state.filter==='eilat'&&!item.eilat)return false;
+    if(state.filter==='gift'&&!item.gift)return false;
     if(q&&!item.name.toLowerCase().includes(q)&&!(item.brand||'').toLowerCase().includes(q)&&!item.cat.toLowerCase().includes(q))return false;
     return true;
   });
