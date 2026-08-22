@@ -913,7 +913,26 @@ function saveItem(){
 function removeImg(){document.getElementById('editImgData').value='';document.getElementById('editImgFile').value='';resetImgPreview();markDirty();}
 function resetImgPreview(){const p=document.getElementById('editImgPreview');p.src='';p.style.display='none';document.getElementById('imgPlaceholder').style.display='flex';document.getElementById('btnRemoveImg').style.display='none';}
 function showImgPreview(src){const p=document.getElementById('editImgPreview');p.src=src;p.style.display='block';document.getElementById('imgPlaceholder').style.display='none';document.getElementById('btnRemoveImg').style.display='block';}
-function onImgFileChange(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{const d=ev.target.result;document.getElementById('editImgData').value=d;showImgPreview(d);markDirty();};reader.readAsDataURL(file);}
+async function onImgFileChange(e){
+  const file=e.target.files[0];if(!file)return;
+  const status=document.getElementById('fetchStatus');
+  status.textContent='⏳ מעלה תמונה...';status.style.display='block';
+  try{
+    const fd=new FormData();
+    fd.append('file',file);
+    fd.append('upload_preset','babydelapuff');
+    const resp=await fetch('https://api.cloudinary.com/v1_1/t9zu4ybx/image/upload',{method:'POST',body:fd});
+    const data=await resp.json();
+    if(data.secure_url){
+      document.getElementById('editImgData').value=data.secure_url;
+      showImgPreview(data.secure_url);
+      status.style.display='none';
+      markDirty();
+    }else throw new Error();
+  }catch(err){
+    status.textContent='⚠️ שגיאה בהעלאה — נסי שוב';
+  }
+}
 
 let urlFetchTimer=null;
 function onUrlInput(){clearTimeout(urlFetchTimer);const url=document.getElementById('editUrl').value.trim();if(!url||!url.startsWith('http'))return;if(document.getElementById('editImgData').value)return;urlFetchTimer=setTimeout(()=>fetchImageFromUrl(url),900);markDirty();}
