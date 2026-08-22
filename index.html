@@ -669,7 +669,8 @@ function filterItems(items){
 function priorityLabel(p){return{must:'חובה',rec:'מומלץ',wait:'אחר כך',no:'לא חובה'}[p]||p;}
 function priorityClass(p){return{must:'badge-must',rec:'badge-rec',wait:'badge-wait',no:'badge-no'}[p]||'badge-no';}
 function calcStats(){
-  const items=state.items;const purch=items.filter(i=>i.purchased);const notP=items.filter(i=>!i.purchased);
+  const items=filterItems(state.items);
+  const purch=items.filter(i=>i.purchased);const notP=items.filter(i=>!i.purchased);
   const spent=purch.filter(i=>!i.gift).reduce((s,i)=>s+(i.priceEilat||i.price||0)*(i.qty||1),0);
   const plan=notP.filter(i=>!i.gift).reduce((s,i)=>s+(i.priceEilat||i.price||0)*(i.qty||1),0);
   const pct=items.length?Math.round((purch.length/items.length)*100):0;
@@ -697,8 +698,7 @@ function renderAll(){
   let html='';
   visCats.forEach(cat=>{
     const catItems=filtered.filter(i=>i.cat===cat);if(!catItems.length)return;
-    const allCat=state.items.filter(i=>i.cat===cat);
-    const budget=allCat.reduce((s,i)=>s+(i.priceEilat||i.price||0)*(i.qty||1),0);
+    const budget=catItems.reduce((s,i)=>s+(i.priceEilat||i.price||0)*(i.qty||1),0);
     const collapsed=state.collapsed[cat];
     const chevClass=collapsed?'':'open';
     const catAttr=escAttr(cat);
