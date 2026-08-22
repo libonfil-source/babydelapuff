@@ -477,6 +477,7 @@ main{max-width:1280px;margin:0 auto;padding:20px 20px 80px}
 <script>
 
 const STORAGE_KEY='babylapuff_v4';
+const SHEETS_URL='https://script.google.com/macros/s/AKfycbxCXGpTs9C9oD76PNXr0R1rkAZH27mUQQghu_cSxeKTj_PS9Xe4NcKazupZXIoacBiK/exec';
 const DEFAULT_CAT_ORDER=['שינה','רכב ונסיעות','עגלות וטיולים','החתלה','רחצה וטיפוח','בגדים וטקסטיל','האכלה','הנקה ושאיבה','הרגעה ומשחק','ציוד לבית','בריאות ועזרה ראשונה','כביסה וניקיון','תיק לידה / יציאה מהבית','בית חולים'];
 const INITIAL_DATA=[
   {id:1,name:"שק שינה Boho",cat:"שינה",priority:"must",price:110,priceEilat:null,qty:7,brand:"Tiny Love",store:"שילב",notes:"7 יחידות",purchased:false,eilat:true},
@@ -534,20 +535,95 @@ const INITIAL_DATA=[
 let state={items:[],filter:'all',collapsed:{},activeCats:new Set(),catNavOpen:false,catOrder:[...DEFAULT_CAT_ORDER]};
 let nextId=100,editingId=null,isDirty=false,pendingDeleteId=null,dragSrcCat=null,dragSrcEl=null;
 
-function loadState(){
+// ── SYNC INDICATOR ──
+function showSync(msg,color){
+  let el=document.getElementById('syncIndicator');
+  if(!el){el=document.createElement('div');el.id='syncIndicator';
+    el.style.cssText='position:fixed;bottom:20px;left:20px;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;font-family:Rubik,sans-serif;z-index:9999;transition:opacity .4s;box-shadow:0 2px 8px rgba(0,0,0,0.15)';
+    document.body.appendChild(el);}
+  el.textContent=msg;el.style.background=color||'#1a7f37';el.style.color='#fff';el.style.opacity='1';
+}
+function hideSync(){const el=document.getElementById('syncIndicator');if(el)el.style.opacity='0';}
+
+// ── SERIALIZE / DESERIALIZE ──
+const COLS=['id','name','cat','priority','price','priceEilat','qty','brand','store','notes','purchased','eilat','gift','url','imgData'];
+
+function itemToRow(item){return COLS.map(k=>{const v=item[k];if(v===null||v===undefined)return '';if(typeof v==='boolean')return v?'TRUE':'FALSE';return String(v);});}
+
+function rowToItem(row){
+  const obj={};
+  COLS.forEach((k,i)=>{
+    let v=row[i];
+    if(v===''||v===null||v===undefined){obj[k]=null;return;}
+    if(k==='id'||k==='qty')obj[k]=parseInt(v)||0;
+    else if(k==='price'||k==='priceEilat')obj[k]=parseFloat(v)||null;
+    else if(k==='purchased'||k==='eilat'||k==='gift')obj[k]=(String(v).toUpperCase()==='TRUE');
+    else obj[k]=String(v);
+  });
+  return obj;
+}
+
+// ── LOAD FROM SHEETS ──
+async function loadState(){
+  // Load local first for instant render
   try{
     const saved=localStorage.getItem(STORAGE_KEY);
     if(saved){
       const p=JSON.parse(saved);
-      if(!Array.isArray(p.items))throw new Error('bad');
-      state.items=p.items;state.collapsed=p.collapsed||{};
-      state.catNavOpen=p.catNavOpen||false;state.activeCats=new Set(p.activeCats||[]);
-      state.catOrder=p.catOrder||[...DEFAULT_CAT_ORDER];
+      if(Array.isArray(p.items)){
+        state.items=p.items;state.collapsed=p.collapsed||{};
+        state.catNavOpen=p.catNavOpen||false;state.activeCats=new Set(p.activeCats||[]);
+        state.catOrder=p.catOrder||[...DEFAULT_CAT_ORDER];
+        nextId=Math.max(...state.items.map(i=>i.id),99)+1;
+        renderAll();
+      }
+    }
+  }catch(e){}
+
+  // Then sync from Sheets
+  showSync('⏳ טוען מ-Google Sheets...','#0076df');
+  try{
+    const resp=await fetch(SHEETS_URL+'?action=read');
+    const json=await resp.json();
+    if(json.ok && json.data && json.data.length>1){
+      const rows=json.data.slice(1); // skip header
+      state.items=rows.map(rowToItem).filter(i=>i.id);
       nextId=Math.max(...state.items.map(i=>i.id),99)+1;
-    }else{state.items=JSON.parse(JSON.stringify(INITIAL_DATA));}
-  }catch(e){localStorage.removeItem(STORAGE_KEY);state.items=JSON.parse(JSON.stringify(INITIAL_DATA));}
+      // keep local UI prefs
+      try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const p=JSON.parse(saved);state.collapsed=p.collapsed||{};state.catNavOpen=p.catNavOpen||false;state.activeCats=new Set(p.activeCats||[]);state.catOrder=p.catOrder||[...DEFAULT_CAT_ORDER];}}catch(e){}
+      saveLocal();renderAll();
+      showSync('✅ מסונכרן','#1a7f37');setTimeout(hideSync,2000);
+    } else if(json.ok && (!json.data || json.data.length<=1)){
+      // Empty sheet — first time, push initial data
+      if(!state.items.length){state.items=JSON.parse(JSON.stringify(INITIAL_DATA));}
+      await saveState();
+    } else {
+      throw new Error('bad response');
+    }
+  }catch(e){
+    showSync('⚠️ לא הצלחתי להתחבר — עובד במצב מקומי','#c47d00');
+    setTimeout(hideSync,3000);
+    if(!state.items.length){state.items=JSON.parse(JSON.stringify(INITIAL_DATA));renderAll();}
+  }
 }
-function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({items:state.items,collapsed:state.collapsed,catNavOpen:state.catNavOpen,activeCats:[...state.activeCats],catOrder:state.catOrder}));}catch(e){}}
+
+function saveLocal(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify({items:state.items,collapsed:state.collapsed,catNavOpen:state.catNavOpen,activeCats:[...state.activeCats],catOrder:state.catOrder}));}catch(e){}
+}
+
+// ── SAVE TO SHEETS ──
+async function saveState(){
+  saveLocal();
+  showSync('💾 שומר...','#0076df');
+  try{
+    const header=COLS;
+    const rows=[header,...state.items.map(itemToRow)];
+    const resp=await fetch(SHEETS_URL,{method:'POST',body:JSON.stringify({action:'write',rows})});
+    const json=await resp.json();
+    if(json.ok){showSync('✅ נשמר','#1a7f37');setTimeout(hideSync,1500);}
+    else throw new Error();
+  }catch(e){showSync('⚠️ שמירה מקומית בלבד','#c47d00');setTimeout(hideSync,3000);}
+}
 function getOrderedCats(){const ex=new Set(state.items.map(i=>i.cat));const o=state.catOrder.filter(c=>ex.has(c));state.items.forEach(i=>{if(!o.includes(i.cat))o.push(i.cat);});return o;}
 function getVisibleCats(){const o=getOrderedCats();return state.activeCats.size===0?o:o.filter(c=>state.activeCats.has(c));}
 
@@ -557,7 +633,7 @@ function toggleCatNav(){
   const btn=document.getElementById('catNavToggle');
   if(state.catNavOpen){tabs.classList.remove('hidden');btn.textContent='הסתר ▲';}
   else{tabs.classList.add('hidden');btn.textContent='הצג ▼';}
-  saveState();
+  saveLocal();
 }
 function renderCatNav(){
   const ordered=getOrderedCats();
@@ -572,7 +648,7 @@ function renderCatNav(){
   });
   tabs.innerHTML=html;
 }
-function toggleCatFilter(cat){if(cat==='__all__'){state.activeCats.clear();}else{if(state.activeCats.has(cat))state.activeCats.delete(cat);else state.activeCats.add(cat);}saveState();renderAll();}
+function toggleCatFilter(cat){if(cat==='__all__'){state.activeCats.clear();}else{if(state.activeCats.has(cat))state.activeCats.delete(cat);else state.activeCats.add(cat);}saveLocal();renderAll();}
 function toggleCatFilterEl(el){toggleCatFilter(el.dataset.cat);}
 
 function filterItems(items){
@@ -692,7 +768,7 @@ function renderCard(item){
 function escHtml(s){return(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function escAttr(s){return(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function togglePurchased(id){const item=state.items.find(i=>i.id===id);if(item){item.purchased=!item.purchased;saveState();renderAll();}}
-function toggleCategoryEl(el){const cat=el.dataset.cat;if(cat){state.collapsed[cat]=!state.collapsed[cat];saveState();renderAll();}}
+function toggleCategoryEl(el){const cat=el.dataset.cat;if(cat){state.collapsed[cat]=!state.collapsed[cat];saveLocal();renderAll();}}
 function setFilter(f,btn){state.filter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderAll();}
 
 /* ── DRAG & DROP (mouse + touch via Pointer Events) ── */
@@ -860,7 +936,7 @@ async function loadImageAsBase64(imgUrl){
   });
 }
 
-loadState();renderAll();
+loadState();
 </script>
 </body>
 </html>
